@@ -830,12 +830,12 @@
     }
 
     function bindEvents() {
-      elements.minWageInput.addEventListener("input", (event) => {
+      elements.minWageInput.addEventListener("change", (event) => {
         state.settings.minWage = sanitizeNumber(event.target.value);
         saveAndRender();
       });
 
-      elements.weeklyThresholdInput.addEventListener("input", (event) => {
+      elements.weeklyThresholdInput.addEventListener("change", (event) => {
         state.settings.weeklyThreshold = sanitizeNumber(event.target.value);
         saveAndRender();
       });
@@ -868,10 +868,20 @@
       elements.nextMonthButton.addEventListener("click", () => moveMonth(1));
 
       elements.salesInput.addEventListener("input", (event) => {
+        const entry = getEntry(ensureSelectedDate());
+        entry.sales = sanitizeNumber(event.target.value);
+      });
+
+      elements.salesInput.addEventListener("change", (event) => {
         updateSelectedEntry({ sales: sanitizeNumber(event.target.value) });
       });
 
       elements.noteInput.addEventListener("input", (event) => {
+        const entry = getEntry(ensureSelectedDate());
+        entry.note = event.target.value;
+      });
+
+      elements.noteInput.addEventListener("change", (event) => {
         updateSelectedEntry({ note: event.target.value.trim() });
       });
     }
@@ -922,12 +932,23 @@
         `;
         elements.settingsEmployees.appendChild(card);
 
-        card.querySelector(`#employee-name-${employee.id}`).addEventListener("input", (event) => {
+        const nameInput = card.querySelector(`#employee-name-${employee.id}`);
+        const rateInput = card.querySelector(`#employee-rate-${employee.id}`);
+
+        nameInput.addEventListener("input", (event) => {
+          state.settings.employees[index].name = event.target.value;
+        });
+
+        nameInput.addEventListener("change", (event) => {
           state.settings.employees[index].name = event.target.value;
           saveAndRender();
         });
 
-        card.querySelector(`#employee-rate-${employee.id}`).addEventListener("input", (event) => {
+        rateInput.addEventListener("input", (event) => {
+          state.settings.employees[index].rate = sanitizeNumber(event.target.value);
+        });
+
+        rateInput.addEventListener("change", (event) => {
           state.settings.employees[index].rate = sanitizeNumber(event.target.value);
           saveAndRender();
         });
@@ -1072,10 +1093,22 @@
           </div>
         `;
 
-        card.querySelector(`#hours-${employee.id}`).addEventListener("input", (event) => {
+        const hoursInput = card.querySelector(`#hours-${employee.id}`);
+        const holidayHoursInput = card.querySelector(`#holiday-hours-${employee.id}`);
+
+        hoursInput.addEventListener("input", (event) => {
+          const entry = getEntry(selectedKey);
+          entry.employees[employee.id].hours = sanitizeDecimal(event.target.value);
+        });
+        hoursInput.addEventListener("change", (event) => {
           updateEmployeeEntry(selectedKey, employee.id, "hours", sanitizeDecimal(event.target.value));
         });
-        card.querySelector(`#holiday-hours-${employee.id}`).addEventListener("input", (event) => {
+
+        holidayHoursInput.addEventListener("input", (event) => {
+          const entry = getEntry(selectedKey);
+          entry.employees[employee.id].holidayHours = sanitizeDecimal(event.target.value);
+        });
+        holidayHoursInput.addEventListener("change", (event) => {
           updateEmployeeEntry(selectedKey, employee.id, "holidayHours", sanitizeDecimal(event.target.value));
         });
         elements.editorEmployees.appendChild(card);
