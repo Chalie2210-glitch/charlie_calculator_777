@@ -19,8 +19,22 @@
       --shadow: 0 18px 50px rgba(84, 42, 7, 0.1);
       --radius-lg: 24px;
       --radius-md: 18px;
-      --calendar-day-height: 168px;
+      --calendar-day-height: 208px;
       font-family: "Pretendard Variable", "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", sans-serif;
+    }
+    body[data-theme="dark"] {
+      --bg: #171311;
+      --paper: rgba(36, 29, 25, 0.94);
+      --panel: rgba(46, 38, 33, 0.94);
+      --line: rgba(227, 205, 189, 0.14);
+      --text: #f6eee8;
+      --muted: #c7b3a3;
+      --brand: #e08a57;
+      --brand-deep: #f1b189;
+      --good: #73d49d;
+      --bad: #f28c8c;
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.34);
+      color-scheme: dark;
     }
     * { box-sizing: border-box; }
     body {
@@ -32,6 +46,12 @@
         linear-gradient(140deg, var(--bg) 0%, #fbf7f1 100%);
       min-height: 100vh;
     }
+    body[data-theme="dark"] {
+      background:
+        radial-gradient(circle at top left, rgba(170, 109, 55, 0.18), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(255, 163, 102, 0.1), transparent 26%),
+        linear-gradient(140deg, #171311 0%, #0e0b09 100%);
+    }
     .app-shell {
       width: min(1400px, calc(100vw - 32px));
       margin: 24px auto 40px;
@@ -42,9 +62,15 @@
       box-shadow: var(--shadow);
       border: 1px solid rgba(255, 255, 255, 0.55);
     }
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
     .hero {
       display: grid;
-      grid-template-columns: 1.3fr 1fr;
+      grid-template-columns: 1fr;
       gap: 18px;
       margin-bottom: 20px;
     }
@@ -132,7 +158,7 @@
       color: var(--muted);
     }
     input, button { font: inherit; }
-    input[type="text"], input[type="number"] {
+    input[type="text"], input[type="number"], input[type="time"] {
       width: 100%;
       border: 1px solid var(--line);
       background: rgba(255, 255, 255, 0.9);
@@ -142,7 +168,7 @@
       outline: none;
       transition: border-color 140ms ease, box-shadow 140ms ease;
     }
-    input[type="text"]:focus, input[type="number"]:focus {
+    input[type="text"]:focus, input[type="number"]:focus, input[type="time"]:focus {
       border-color: rgba(184, 93, 47, 0.5);
       box-shadow: 0 0 0 4px rgba(184, 93, 47, 0.12);
     }
@@ -185,11 +211,17 @@
       display: flex;
       width: 100%;
       gap: 8px;
-      margin: 0 0 18px;
+      margin: 0;
       padding: 8px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.55);
       border: 1px solid rgba(125, 83, 36, 0.12);
+      flex: 1 1 auto;
+    }
+    .theme-toggle {
+      flex: 0 0 auto;
+      min-width: 118px;
+      justify-content: center;
     }
     .tab-button {
       flex: 1;
@@ -210,18 +242,23 @@
       grid-template-columns: minmax(0, 1.6fr) minmax(320px, 0.85fr);
       gap: 18px;
     }
-    .calendar-panel { min-width: 0; }
+    .calendar-panel {
+      min-width: 0;
+      position: relative;
+      z-index: 1;
+    }
     .calendar-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      display: grid;
+      grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+      align-items: start;
+      gap: 14px;
       margin-bottom: 16px;
     }
     .month-switcher {
       display: inline-flex;
       align-items: center;
       gap: 10px;
+      flex-wrap: wrap;
     }
     .month-label {
       font-size: clamp(24px, 2.6vw, 32px);
@@ -238,10 +275,11 @@
       font-size: 20px;
     }
     .toolbar-stats {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: minmax(280px, 1.4fr) repeat(3, minmax(150px, 1fr));
       gap: 12px;
-      justify-content: flex-end;
+      justify-content: stretch;
+      align-items: stretch;
     }
     .metric {
       min-width: 150px;
@@ -249,6 +287,93 @@
       border-radius: 16px;
       background: var(--panel);
       border: 1px solid var(--line);
+    }
+    .clock-metric {
+      min-width: 280px;
+      background: rgba(255, 255, 255, 0.96);
+      color: #111;
+      border: 1px solid rgba(125, 83, 36, 0.14);
+      text-align: left;
+    }
+    .clock-metric strong {
+      color: var(--muted);
+      margin-bottom: 6px;
+      white-space: nowrap;
+    }
+    body[data-theme="dark"] .clock-metric {
+      background: rgba(12, 12, 12, 0.96);
+      color: #f7f7f7;
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+    body[data-theme="dark"] .clock-metric strong,
+    body[data-theme="dark"] .clock-workers-label,
+    body[data-theme="dark"] .clock-empty {
+      color: rgba(255, 255, 255, 0.72);
+    }
+    .clock-value {
+      font-size: clamp(30px, 3.3vw, 42px);
+      font-weight: 900;
+      letter-spacing: -0.05em;
+      line-height: 1;
+      color: inherit;
+      text-align: left;
+      white-space: nowrap;
+    }
+    .clock-workers {
+      margin-top: 10px;
+      display: grid;
+      gap: 8px;
+    }
+    .clock-workers-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .clock-workers-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 26px;
+      align-items: center;
+    }
+    .clock-worker-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      color: #17120e;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .clock-empty {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .collapsible-section {
+      display: grid;
+      gap: 12px;
+    }
+    .section-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .section-toggle-row h2, .section-toggle-row h3 {
+      margin: 0;
+    }
+    .section-toggle-row p {
+      margin: 4px 0 0;
+    }
+    .section-toggle-button {
+      white-space: nowrap;
+    }
+    .metric-input input {
+      margin-top: 8px;
+      background: rgba(255, 255, 255, 0.92);
     }
     .calendar-weekdays, .calendar-grid {
       display: grid;
@@ -264,13 +389,13 @@
     }
     .day-cell {
       min-height: var(--calendar-day-height);
-      padding: 14px;
+      padding: 12px;
       border-radius: 18px;
       border: 1px solid var(--line);
       background: rgba(255, 255, 255, 0.84);
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
       transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
     }
     .day-cell:hover {
@@ -288,19 +413,34 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
     .day-number {
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 900;
     }
+    .day-number.is-red {
+      color: #c43a3a;
+    }
+    .day-header-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
     .day-badge {
-      padding: 5px 8px;
+      padding: 4px 7px;
       border-radius: 999px;
       background: rgba(184, 93, 47, 0.08);
       color: var(--brand-deep);
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 800;
+    }
+    .day-holiday-label {
+      font-size: 10px;
+      color: rgba(196, 58, 58, 0.55);
+      font-weight: 700;
+      white-space: nowrap;
     }
     .day-meta {
       display: grid;
@@ -310,19 +450,42 @@
     }
     .shift-list {
       display: grid;
-      gap: 6px;
+      gap: 4px;
       margin-top: auto;
     }
     .shift-chip {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      padding: 7px 10px;
-      border-radius: 12px;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 10px;
       background: rgba(239, 224, 203, 0.5);
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+    .shift-chip-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .shift-chip-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex: 0 0 auto;
+    }
+    .shift-chip-label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .empty-note {
       color: var(--muted);
@@ -336,6 +499,42 @@
       top: 24px;
       height: fit-content;
       background: linear-gradient(180deg, rgba(255, 252, 247, 0.98), rgba(255, 245, 232, 0.98));
+      z-index: 0;
+    }
+    .editor-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .editor-title-group {
+      min-width: 0;
+    }
+    #editorTitle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 0;
+    }
+    .editor-title-main, .editor-title-sub {
+      white-space: nowrap;
+    }
+    .editor-title-sub {
+      color: var(--muted);
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .editor-body {
+      display: grid;
+      gap: 0;
+    }
+    .editor-toolbar {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 14px;
     }
     .editor-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -386,6 +585,33 @@
       align-items: center;
       gap: 10px;
     }
+    .employee-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .employee-time {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(44, 33, 24, 0.06);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .employee-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .employee-color {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 0 0 1px rgba(125, 83, 36, 0.16);
+      flex: 0 0 auto;
+    }
     .mini-button {
       padding: 8px 12px;
       border-radius: 999px;
@@ -400,6 +626,51 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
+    }
+    .field-span-full {
+      grid-column: 1 / -1;
+    }
+    .employee-days {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(184, 93, 47, 0.08);
+      color: var(--brand-deep);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .weekday-toggle-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .weekday-toggle {
+      min-width: 42px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .weekday-toggle.active {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+      box-shadow: 0 8px 18px rgba(44, 33, 24, 0.16);
+    }
+    .employee-macro-actions {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(125, 83, 36, 0.2);
+    }
+    .employee-macro-actions .subtle {
+      font-size: 12px;
+      line-height: 1.45;
     }
     .pay-preview {
       margin-top: 12px;
@@ -531,10 +802,56 @@
       text-align: center;
     }
     .hidden { display: none !important; }
+    body[data-theme="dark"] .app-shell {
+      background: rgba(24, 20, 18, 0.66);
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+    body[data-theme="dark"] .tabs {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+    body[data-theme="dark"] .tab-button.active,
+    body[data-theme="dark"] .button {
+      background: #f6eee8;
+      color: #171311;
+    }
+    body[data-theme="dark"] .button.secondary,
+    body[data-theme="dark"] .button.ghost,
+    body[data-theme="dark"] .mini-button,
+    body[data-theme="dark"] .icon-button,
+    body[data-theme="dark"] input[type="text"],
+    body[data-theme="dark"] input[type="number"],
+    body[data-theme="dark"] input[type="time"],
+    body[data-theme="dark"] .day-cell,
+    body[data-theme="dark"] .employee-card,
+    body[data-theme="dark"] .empty-state,
+    body[data-theme="dark"] .summary-table-wrap,
+    body[data-theme="dark"] .week-list,
+    body[data-theme="dark"] th,
+    body[data-theme="dark"] td {
+      background: rgba(29, 24, 21, 0.96);
+      color: var(--text);
+      border-color: var(--line);
+    }
+    body[data-theme="dark"] .editor-panel {
+      background: linear-gradient(180deg, rgba(31, 26, 22, 0.98), rgba(24, 20, 18, 0.98));
+    }
+    body[data-theme="dark"] .day-cell.is-selected {
+      background: linear-gradient(180deg, rgba(54, 43, 35, 0.98), rgba(42, 33, 27, 0.98));
+    }
+    body[data-theme="dark"] .employee-time,
+    body[data-theme="dark"] .employee-days,
+    body[data-theme="dark"] .metric,
+    body[data-theme="dark"] .summary-card,
+    body[data-theme="dark"] .rule-card {
+      background: rgba(43, 35, 30, 0.96);
+    }
     @media (max-width: 1180px) {
       .hero, .calendar-layout { grid-template-columns: 1fr; }
       .editor-panel { position: static; }
       .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .calendar-toolbar { grid-template-columns: 1fr; }
+      .toolbar-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 900px) {
       .app-shell {
@@ -548,26 +865,44 @@
       }
       .calendar-weekdays, .calendar-grid { gap: 8px; }
       .day-cell {
-        min-height: 124px;
-        padding: 12px;
+        min-height: 152px;
+        padding: 10px;
       }
       .calendar-toolbar {
         align-items: flex-start;
-        flex-direction: column;
       }
       .toolbar-stats {
         width: 100%;
-        justify-content: flex-start;
+        grid-template-columns: 1fr;
+      }
+      .employee-macro-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .topbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .theme-toggle {
+        width: 100%;
+      }
+      .editor-header {
+        flex-direction: column;
       }
     }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <nav class="tabs" aria-label="탭 메뉴">
-      <button class="tab-button active" type="button" data-tab="calendar">1. 캘린더 형식</button>
-      <button class="tab-button" type="button" data-tab="summary">2. 알바별 금액 총액 계산</button>
-    </nav>
+    <div class="topbar">
+      <nav class="tabs" aria-label="탭 메뉴">
+        <button class="tab-button active" type="button" data-tab="calendar">캘린더</button>
+        <button class="tab-button" type="button" data-tab="payroll">급여 설정</button>
+        <button class="tab-button" type="button" data-tab="schedule">스케줄</button>
+        <button class="tab-button" type="button" data-tab="summary">알바별 금액 총액 계산</button>
+      </nav>
+      <button id="themeToggleButton" class="button secondary theme-toggle" type="button">다크모드</button>
+    </div>
 
     <section class="hero">
       <article class="hero-card">
@@ -592,9 +927,102 @@
         </div>
       </article>
 
-      <aside class="settings-card">
-        <h2>구성원 및 급여 설정</h2>
-        <p class="subtle">구성원은 자유롭게 추가하거나 삭제할 수 있고, 시급 변경 내용은 바로 계산에 반영됩니다.</p>
+    </section>
+
+    <section id="calendarTab" class="tab-panel">
+      <div class="calendar-layout">
+        <div class="calendar-panel">
+          <div class="calendar-toolbar">
+            <div class="month-switcher">
+              <button id="prevMonthButton" class="icon-button" type="button" aria-label="이전 달">‹</button>
+              <div class="month-label" id="monthLabel"></div>
+              <button id="nextMonthButton" class="icon-button" type="button" aria-label="다음 달">›</button>
+              <button id="todayButton" class="button ghost" type="button">이번 달로 이동</button>
+            </div>
+            <div class="collapsible-section">
+              <div class="section-toggle-row">
+                <div>
+                  <h3>월 매출 · 실시간 근무</h3>
+                  <p class="subtle">월매출, 월 인건비, 실시간 근무자를 한 번에 봅니다.</p>
+                </div>
+                <button id="salesToggleButton" class="button ghost section-toggle-button" type="button">접기</button>
+              </div>
+              <div class="toolbar-stats" id="salesPanelBody">
+                <div class="metric clock-metric">
+                  <strong id="liveClockDate">오늘 근무 현황</strong>
+                  <div class="clock-value" id="liveClockValue">00:00:00</div>
+                  <div class="clock-workers">
+                    <div class="clock-workers-label">지금 근무 중</div>
+                    <div class="clock-workers-list" id="liveClockWorkers"></div>
+                  </div>
+                </div>
+                <div class="metric metric-input">
+                  <strong>월 매출 입력</strong>
+                  <input id="monthSalesInput" type="number" min="0" step="1000" placeholder="예: 3500000">
+                </div>
+                <div class="metric">
+                  <strong>월 인건비</strong>
+                  <div class="value" id="monthPayrollMetric">0원</div>
+                </div>
+                <div class="metric">
+                  <strong>남는 금액</strong>
+                  <div class="value" id="monthBalanceMetric">0원</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="calendar-weekdays" id="calendarWeekdays"></div>
+          <div class="calendar-grid" id="calendarGrid"></div>
+        </div>
+
+        <aside class="editor-panel">
+          <div class="editor-header">
+            <div class="editor-title-group">
+              <h2 id="editorTitle">날짜 선택</h2>
+              <p class="subtle">캘린더에서 날짜를 눌러 그날의 메모와 근무시간을 입력하세요.</p>
+            </div>
+            <button id="workToggleButton" class="button ghost section-toggle-button" type="button">접기</button>
+          </div>
+          <div id="editorBody" class="editor-body">
+            <div id="editorEmptyState" class="empty-state hidden"></div>
+            <div id="editorGrid" class="editor-grid">
+              <div class="field-block">
+                <label for="noteInput">메모</label>
+                <input id="noteInput" type="text" maxlength="60" placeholder="예: 비 오는 날 / 행사">
+              </div>
+            </div>
+            <div id="editorToolbar" class="editor-toolbar hidden"></div>
+            <div class="employee-grid" id="editorEmployees"></div>
+            <div id="editorSummary" class="editor-summary">
+              <div class="editor-summary-grid">
+                <div>
+                  <div class="editor-summary-label">그날 총 인건비</div>
+                  <div class="editor-summary-value" id="dailyPayrollValue">0원</div>
+                </div>
+                <div>
+                  <div class="editor-summary-label">근무 인원</div>
+                  <div class="editor-summary-value" id="dailyWorkersValue">0명</div>
+                </div>
+                <div>
+                  <div class="editor-summary-label">총 근무시간</div>
+                  <div class="editor-summary-value" id="dailyHoursValue">0시간</div>
+                </div>
+              </div>
+            </div>
+            <div class="hint-box">
+              주휴수당은 입력된 근무기록 기준으로 주 15시간 이상인 주에 자동 계산합니다.
+              출근율 80% 판정은 별도 스케줄 입력 없이 사용하는 단일 HTML 구조상 입력된 근무일을 기준으로 충족한 것으로 가정하며,
+              월별 합산은 주 시작일 기준으로 묶습니다.
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="payrollTab" class="tab-panel hidden">
+      <article class="settings-card">
+        <h2>구성원 급여 설정</h2>
+        <p class="subtle">구성원 이름, 시급, 최저시급, 주휴 기준 시간을 관리합니다.</p>
         <div class="settings-grid">
           <div class="field-block">
             <label for="minWageInput">2026 최저 시급</label>
@@ -609,82 +1037,22 @@
           <h3>구성원 목록</h3>
           <button id="addEmployeeButton" class="button ghost" type="button">구성원 추가</button>
         </div>
-        <div class="employee-grid" id="settingsEmployees"></div>
-        <div id="rateWarning" class="rate-warning hidden"></div>
+        <div class="employee-grid" id="payrollEmployees"></div>
+        <div id="payrollRateWarning" class="rate-warning hidden"></div>
         <div class="button-row">
-          <button id="todayButton" class="button ghost" type="button">이번 달로 이동</button>
           <button id="exportButton" class="button secondary" type="button">엑셀로 내보내기</button>
           <button id="importButton" class="button secondary" type="button">JSON 불러오기</button>
           <input id="importInput" class="hidden" type="file" accept="application/json">
         </div>
-      </aside>
+      </article>
     </section>
 
-    <section id="calendarTab" class="tab-panel">
-      <div class="calendar-layout">
-        <div class="calendar-panel">
-          <div class="calendar-toolbar">
-            <div class="month-switcher">
-              <button id="prevMonthButton" class="icon-button" type="button" aria-label="이전 달">‹</button>
-              <div class="month-label" id="monthLabel"></div>
-              <button id="nextMonthButton" class="icon-button" type="button" aria-label="다음 달">›</button>
-            </div>
-            <div class="toolbar-stats">
-              <div class="metric">
-                <strong>월 매출</strong>
-                <div class="value" id="monthSalesMetric">0원</div>
-              </div>
-              <div class="metric">
-                <strong>월 인건비</strong>
-                <div class="value" id="monthPayrollMetric">0원</div>
-              </div>
-              <div class="metric">
-                <strong>남는 금액</strong>
-                <div class="value" id="monthBalanceMetric">0원</div>
-              </div>
-            </div>
-          </div>
-          <div class="calendar-weekdays" id="calendarWeekdays"></div>
-          <div class="calendar-grid" id="calendarGrid"></div>
-        </div>
-
-        <aside class="editor-panel">
-          <h2 id="editorTitle">날짜 선택</h2>
-          <p class="subtle">캘린더에서 날짜를 눌러 그날의 매출과 근무시간을 입력하세요.</p>
-          <div class="editor-grid">
-            <div class="field-block">
-              <label for="salesInput">그날 매출</label>
-              <input id="salesInput" type="number" min="0" step="1000" placeholder="예: 150000">
-            </div>
-            <div class="field-block">
-              <label for="noteInput">메모</label>
-              <input id="noteInput" type="text" maxlength="60" placeholder="예: 비 오는 날 / 행사">
-            </div>
-          </div>
-          <div class="employee-grid" id="editorEmployees"></div>
-          <div class="editor-summary">
-            <div class="editor-summary-grid">
-              <div>
-                <div class="editor-summary-label">그날 총 인건비</div>
-                <div class="editor-summary-value" id="dailyPayrollValue">0원</div>
-              </div>
-              <div>
-                <div class="editor-summary-label">매출 대비</div>
-                <div class="editor-summary-value" id="dailyLaborRatioValue">0%</div>
-              </div>
-              <div>
-                <div class="editor-summary-label">남는 금액</div>
-                <div class="editor-summary-value" id="dailyBalanceValue">0원</div>
-              </div>
-            </div>
-          </div>
-          <div class="hint-box">
-            주휴수당은 입력된 근무기록 기준으로 주 15시간 이상인 주에 자동 계산합니다.
-            출근율 80% 판정은 별도 스케줄 입력 없이 사용하는 단일 HTML 구조상 입력된 근무일을 기준으로 충족한 것으로 가정하며,
-            월별 합산은 주 시작일 기준으로 묶습니다.
-          </div>
-        </aside>
-      </div>
+    <section id="scheduleTab" class="tab-panel hidden">
+      <article class="settings-card">
+        <h2>스케줄 설정</h2>
+        <p class="subtle">구성원별 시작/종료 시간과 반복 요일을 설정하고 현재 달에 자동으로 채웁니다.</p>
+        <div class="employee-grid" id="scheduleEmployees"></div>
+      </article>
     </section>
 
     <section id="summaryTab" class="tab-panel hidden">
@@ -731,38 +1099,85 @@
   <script>
     const STORAGE_KEY = "wage-calculator-standalone-v1";
     const DAYS = ["월", "화", "수", "목", "금", "토", "일"];
+    const WEEKDAY_OPTIONS = [
+      { value: 1, label: "월" },
+      { value: 2, label: "화" },
+      { value: 3, label: "수" },
+      { value: 4, label: "목" },
+      { value: 5, label: "금" },
+      { value: 6, label: "토" },
+      { value: 0, label: "일" }
+    ];
+    const HOLIDAYS_2026 = {
+      "2026-01-01": "New Year's Day",
+      "2026-02-16": "Seollal Holiday",
+      "2026-02-17": "Seollal",
+      "2026-02-18": "Seollal Holiday",
+      "2026-03-01": "Independence Movement Day",
+      "2026-03-02": "Day off for Independence Movement Day",
+      "2026-05-01": "Labor Day",
+      "2026-05-05": "Children's Day",
+      "2026-05-24": "Buddha's Birthday",
+      "2026-05-25": "Day off for Buddha's Birthday",
+      "2026-06-03": "Local Election Day",
+      "2026-06-06": "Memorial Day",
+      "2026-07-17": "Constitution Day",
+      "2026-08-15": "Liberation Day",
+      "2026-08-17": "Day off for Liberation Day",
+      "2026-09-24": "Chuseok Holiday",
+      "2026-09-25": "Chuseok",
+      "2026-09-26": "Chuseok Holiday",
+      "2026-10-03": "National Foundation Day",
+      "2026-10-05": "Day off for National Foundation Day",
+      "2026-10-09": "Hangeul Proclamation Day",
+      "2026-12-25": "Christmas Day"
+    };
     const DEFAULT_STATE = {
       settings: {
         minWage: 10320,
         weeklyThreshold: 15,
+        theme: "light",
         employees: []
       },
       view: {
         year: new Date().getFullYear(),
         month: new Date().getMonth(),
         selectedDate: null,
-        activeTab: "calendar"
+        activeTab: "calendar",
+        forceShowEmployees: false,
+        salesPanelOpen: true,
+        workPanelOpen: true
       },
+      monthSales: {},
       entries: {}
     };
 
     const state = loadState();
     const elements = {
       heroMinWage: document.getElementById("heroMinWage"),
+      themeToggleButton: document.getElementById("themeToggleButton"),
       minWageInput: document.getElementById("minWageInput"),
       weeklyThresholdInput: document.getElementById("weeklyThresholdInput"),
       addEmployeeButton: document.getElementById("addEmployeeButton"),
-      settingsEmployees: document.getElementById("settingsEmployees"),
-      rateWarning: document.getElementById("rateWarning"),
+      payrollEmployees: document.getElementById("payrollEmployees"),
+      payrollRateWarning: document.getElementById("payrollRateWarning"),
+      scheduleEmployees: document.getElementById("scheduleEmployees"),
       todayButton: document.getElementById("todayButton"),
       exportButton: document.getElementById("exportButton"),
       importButton: document.getElementById("importButton"),
       importInput: document.getElementById("importInput"),
       tabButtons: Array.from(document.querySelectorAll(".tab-button")),
       calendarTab: document.getElementById("calendarTab"),
+      payrollTab: document.getElementById("payrollTab"),
+      scheduleTab: document.getElementById("scheduleTab"),
       summaryTab: document.getElementById("summaryTab"),
       monthLabel: document.getElementById("monthLabel"),
-      monthSalesMetric: document.getElementById("monthSalesMetric"),
+      liveClockDate: document.getElementById("liveClockDate"),
+      liveClockValue: document.getElementById("liveClockValue"),
+      liveClockWorkers: document.getElementById("liveClockWorkers"),
+      salesToggleButton: document.getElementById("salesToggleButton"),
+      salesPanelBody: document.getElementById("salesPanelBody"),
+      monthSalesInput: document.getElementById("monthSalesInput"),
       monthPayrollMetric: document.getElementById("monthPayrollMetric"),
       monthBalanceMetric: document.getElementById("monthBalanceMetric"),
       prevMonthButton: document.getElementById("prevMonthButton"),
@@ -770,12 +1185,17 @@
       calendarWeekdays: document.getElementById("calendarWeekdays"),
       calendarGrid: document.getElementById("calendarGrid"),
       editorTitle: document.getElementById("editorTitle"),
-      salesInput: document.getElementById("salesInput"),
+      workToggleButton: document.getElementById("workToggleButton"),
+      editorBody: document.getElementById("editorBody"),
+      editorEmptyState: document.getElementById("editorEmptyState"),
+      editorGrid: document.getElementById("editorGrid"),
+      editorToolbar: document.getElementById("editorToolbar"),
+      editorSummary: document.getElementById("editorSummary"),
       noteInput: document.getElementById("noteInput"),
       editorEmployees: document.getElementById("editorEmployees"),
       dailyPayrollValue: document.getElementById("dailyPayrollValue"),
-      dailyLaborRatioValue: document.getElementById("dailyLaborRatioValue"),
-      dailyBalanceValue: document.getElementById("dailyBalanceValue"),
+      dailyWorkersValue: document.getElementById("dailyWorkersValue"),
+      dailyHoursValue: document.getElementById("dailyHoursValue"),
       summaryTitle: document.getElementById("summaryTitle"),
       summarySalesValue: document.getElementById("summarySalesValue"),
       summaryPayrollValue: document.getElementById("summaryPayrollValue"),
@@ -789,8 +1209,11 @@
       state.view.selectedDate = toDateKey(new Date(state.view.year, state.view.month, 1));
     }
 
+    let liveClockTimer = null;
+
     bindEvents();
     render();
+    startLiveClock();
 
     function loadState() {
       try {
@@ -808,6 +1231,7 @@
       const merged = {
         settings: { ...base.settings, ...(input.settings || {}) },
         view: { ...base.view, ...(input.view || {}) },
+        monthSales: typeof input.monthSales === "object" && input.monthSales ? input.monthSales : {},
         entries: typeof input.entries === "object" && input.entries ? input.entries : {}
       };
 
@@ -816,7 +1240,13 @@
 
       merged.view.year = Number.isFinite(Number(merged.view.year)) ? Number(merged.view.year) : base.view.year;
       merged.view.month = Number.isFinite(Number(merged.view.month)) ? Number(merged.view.month) : base.view.month;
-      merged.view.activeTab = merged.view.activeTab === "summary" ? "summary" : "calendar";
+      merged.view.activeTab = ["calendar", "payroll", "schedule", "summary"].includes(merged.view.activeTab)
+        ? merged.view.activeTab
+        : "calendar";
+      merged.view.forceShowEmployees = Boolean(merged.view.forceShowEmployees);
+      merged.view.salesPanelOpen = merged.view.salesPanelOpen !== false;
+      merged.view.workPanelOpen = merged.view.workPanelOpen !== false;
+      merged.settings.theme = merged.settings.theme === "dark" ? "dark" : "light";
       return merged;
     }
 
@@ -830,6 +1260,11 @@
     }
 
     function bindEvents() {
+      elements.themeToggleButton.addEventListener("click", () => {
+        state.settings.theme = state.settings.theme === "dark" ? "light" : "dark";
+        saveAndRender();
+      });
+
       elements.minWageInput.addEventListener("change", (event) => {
         state.settings.minWage = sanitizeNumber(event.target.value);
         saveAndRender();
@@ -845,11 +1280,21 @@
         saveAndRender();
       });
 
+      elements.monthSalesInput.addEventListener("input", (event) => {
+        state.monthSales[getCurrentMonthKey()] = sanitizeNumber(event.target.value);
+      });
+
+      elements.monthSalesInput.addEventListener("change", (event) => {
+        state.monthSales[getCurrentMonthKey()] = sanitizeNumber(event.target.value);
+        saveAndRender();
+      });
+
       elements.todayButton.addEventListener("click", () => {
         const now = new Date();
         state.view.year = now.getFullYear();
         state.view.month = now.getMonth();
         state.view.selectedDate = toDateKey(now);
+        state.view.forceShowEmployees = false;
         saveAndRender();
       });
 
@@ -866,14 +1311,13 @@
 
       elements.prevMonthButton.addEventListener("click", () => moveMonth(-1));
       elements.nextMonthButton.addEventListener("click", () => moveMonth(1));
-
-      elements.salesInput.addEventListener("input", (event) => {
-        const entry = getEntry(ensureSelectedDate());
-        entry.sales = sanitizeNumber(event.target.value);
+      elements.salesToggleButton.addEventListener("click", () => {
+        state.view.salesPanelOpen = !state.view.salesPanelOpen;
+        saveAndRender();
       });
-
-      elements.salesInput.addEventListener("change", (event) => {
-        updateSelectedEntry({ sales: sanitizeNumber(event.target.value) });
+      elements.workToggleButton.addEventListener("click", () => {
+        state.view.workPanelOpen = !state.view.workPanelOpen;
+        saveAndRender();
       });
 
       elements.noteInput.addEventListener("input", (event) => {
@@ -887,19 +1331,23 @@
     }
 
     function render() {
-      renderSettings();
+      document.body.dataset.theme = state.settings.theme;
+      elements.themeToggleButton.textContent = state.settings.theme === "dark" ? "라이트모드" : "다크모드";
+      renderPayrollSettings();
+      renderScheduleSettings();
       renderTabs();
       renderWeekdays();
       renderCalendar();
       renderEditor();
       renderSummary();
+      renderLiveClock();
     }
 
-    function renderSettings() {
+    function renderPayrollSettings() {
       elements.heroMinWage.textContent = formatCurrency(state.settings.minWage);
       elements.minWageInput.value = state.settings.minWage;
       elements.weeklyThresholdInput.value = state.settings.weeklyThreshold;
-      elements.settingsEmployees.innerHTML = "";
+      elements.payrollEmployees.innerHTML = "";
 
       const lowRateEmployees = [];
       state.settings.employees.forEach((employee, index) => {
@@ -910,12 +1358,18 @@
         card.className = "employee-card";
         card.innerHTML = `
           <div class="employee-header">
-            <div>
-              <strong>구성원 ${index + 1}</strong>
-              <div class="employee-name">${escapeHtml(employeeName)}</div>
+            <div class="employee-label">
+              <span class="employee-color" style="background:${escapeAttribute(employee.color)}"></span>
+              <div>
+                <strong>구성원 ${index + 1}</strong>
+                <div class="employee-name">${escapeHtml(employeeName)}</div>
+              </div>
             </div>
             <div class="employee-card-actions">
-              <div class="employee-rate">${formatCurrency(employee.rate)}</div>
+              <div class="employee-meta">
+                <div class="employee-days">${formatScheduleDays(employee)}</div>
+                <div class="employee-rate" style="background:${withAlpha(employee.color, 0.16)}; color:${employee.color}">${formatCurrency(employee.rate)}</div>
+              </div>
               <button class="mini-button" type="button" data-remove-employee="${employee.id}">삭제</button>
             </div>
           </div>
@@ -930,7 +1384,7 @@
             </div>
           </div>
         `;
-        elements.settingsEmployees.appendChild(card);
+        elements.payrollEmployees.appendChild(card);
 
         const nameInput = card.querySelector(`#employee-name-${employee.id}`);
         const rateInput = card.querySelector(`#employee-rate-${employee.id}`);
@@ -938,7 +1392,6 @@
         nameInput.addEventListener("input", (event) => {
           state.settings.employees[index].name = event.target.value;
         });
-
         nameInput.addEventListener("change", (event) => {
           state.settings.employees[index].name = event.target.value;
           saveAndRender();
@@ -947,7 +1400,6 @@
         rateInput.addEventListener("input", (event) => {
           state.settings.employees[index].rate = sanitizeNumber(event.target.value);
         });
-
         rateInput.addEventListener("change", (event) => {
           state.settings.employees[index].rate = sanitizeNumber(event.target.value);
           saveAndRender();
@@ -959,15 +1411,97 @@
       });
 
       if (state.settings.employees.length === 0) {
-        elements.settingsEmployees.innerHTML = `<div class="empty-state">등록된 구성원이 없습니다.<br>구성원 추가 버튼으로 이름과 시급을 넣어 시작하세요.</div>`;
+        elements.payrollEmployees.innerHTML = `<div class="empty-state">등록된 구성원이 없습니다.<br>구성원 추가 버튼으로 이름과 시급을 넣어 시작하세요.</div>`;
       }
 
       if (lowRateEmployees.length) {
-        elements.rateWarning.classList.remove("hidden");
-        elements.rateWarning.textContent = `${lowRateEmployees.join(", ")} 시급이 현재 설정된 최저 시급보다 낮습니다. 사업장 기준에 맞게 조정하세요.`;
+        elements.payrollRateWarning.classList.remove("hidden");
+        elements.payrollRateWarning.textContent = `${lowRateEmployees.join(", ")} 시급이 현재 설정된 최저 시급보다 낮습니다. 사업장 기준에 맞게 조정하세요.`;
       } else {
-        elements.rateWarning.classList.add("hidden");
-        elements.rateWarning.textContent = "";
+        elements.payrollRateWarning.classList.add("hidden");
+        elements.payrollRateWarning.textContent = "";
+      }
+    }
+
+    function renderScheduleSettings() {
+      elements.scheduleEmployees.innerHTML = "";
+
+      state.settings.employees.forEach((employee, index) => {
+        const card = document.createElement("div");
+        card.className = "employee-card";
+        card.innerHTML = `
+          <div class="employee-header">
+            <div class="employee-label">
+              <span class="employee-color" style="background:${escapeAttribute(employee.color)}"></span>
+              <div>
+                <strong>구성원 ${index + 1}</strong>
+                <div class="employee-name">${escapeHtml(getEmployeeDisplayName(employee, index))}</div>
+              </div>
+            </div>
+            <div class="employee-meta">
+              <div class="employee-time">${formatWorkWindow(employee)}</div>
+              <div class="employee-rate" style="background:${withAlpha(employee.color, 0.16)}; color:${employee.color}">${formatCurrency(employee.rate)}</div>
+            </div>
+          </div>
+          <div class="employee-inputs">
+            <div class="field-block">
+              <label for="employee-start-${employee.id}">시작 시간</label>
+              <input id="employee-start-${employee.id}" type="time" value="${escapeAttribute(employee.startTime || "")}">
+            </div>
+            <div class="field-block">
+              <label for="employee-end-${employee.id}">종료 시간</label>
+              <input id="employee-end-${employee.id}" type="time" value="${escapeAttribute(employee.endTime || "")}">
+            </div>
+            <div class="field-block field-span-full">
+              <label>반복 요일</label>
+              <div class="weekday-toggle-row">
+                ${WEEKDAY_OPTIONS.map((weekday) => `
+                  <button
+                    class="weekday-toggle ${employee.scheduleDays.includes(weekday.value) ? "active" : ""}"
+                    type="button"
+                    data-weekday-for="${employee.id}"
+                    data-weekday="${weekday.value}"
+                  >${weekday.label}</button>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+          <div class="employee-macro-actions">
+            <p class="subtle">현재 보고 있는 달 기준으로 자동 채움이 적용됩니다.</p>
+            <button class="mini-button" type="button" data-apply-schedule="${employee.id}">이번 달 자동 채우기</button>
+          </div>
+        `;
+        elements.scheduleEmployees.appendChild(card);
+
+        const startInput = card.querySelector(`#employee-start-${employee.id}`);
+        const endInput = card.querySelector(`#employee-end-${employee.id}`);
+
+        startInput.addEventListener("input", (event) => {
+          state.settings.employees[index].startTime = event.target.value;
+        });
+        startInput.addEventListener("change", (event) => {
+          state.settings.employees[index].startTime = event.target.value;
+          saveAndRender();
+        });
+        endInput.addEventListener("input", (event) => {
+          state.settings.employees[index].endTime = event.target.value;
+        });
+        endInput.addEventListener("change", (event) => {
+          state.settings.employees[index].endTime = event.target.value;
+          saveAndRender();
+        });
+        card.querySelectorAll(`[data-weekday-for="${employee.id}"]`).forEach((button) => {
+          button.addEventListener("click", () => {
+            toggleEmployeeScheduleDay(employee.id, Number(button.dataset.weekday));
+          });
+        });
+        card.querySelector(`[data-apply-schedule="${employee.id}"]`).addEventListener("click", () => {
+          applyEmployeeSchedule(employee.id);
+        });
+      });
+
+      if (state.settings.employees.length === 0) {
+        elements.scheduleEmployees.innerHTML = `<div class="empty-state">먼저 급여 설정 탭에서 구성원을 추가하세요.</div>`;
       }
     }
 
@@ -976,6 +1510,8 @@
         button.classList.toggle("active", button.dataset.tab === state.view.activeTab);
       });
       elements.calendarTab.classList.toggle("hidden", state.view.activeTab !== "calendar");
+      elements.payrollTab.classList.toggle("hidden", state.view.activeTab !== "payroll");
+      elements.scheduleTab.classList.toggle("hidden", state.view.activeTab !== "schedule");
       elements.summaryTab.classList.toggle("hidden", state.view.activeTab !== "summary");
     }
 
@@ -995,7 +1531,9 @@
       const totals = getMonthlyTotals(year, month);
 
       elements.monthLabel.textContent = `${year}년 ${String(month + 1).padStart(2, "0")}월`;
-      elements.monthSalesMetric.textContent = formatCurrency(totals.sales);
+      elements.salesToggleButton.textContent = state.view.salesPanelOpen ? "접기" : "열기";
+      elements.salesPanelBody.classList.toggle("hidden", !state.view.salesPanelOpen);
+      elements.monthSalesInput.value = getMonthSales(year, month) || 0;
       elements.monthPayrollMetric.textContent = formatCurrency(totals.totalPayroll);
       elements.monthBalanceMetric.textContent = formatCurrency(totals.balance);
       elements.monthBalanceMetric.classList.toggle("bad", totals.balance < 0);
@@ -1005,7 +1543,8 @@
       monthDates.forEach((date) => {
         const key = toDateKey(date);
         const entry = getEntry(key);
-        const dayInfo = getDailyTotals(key);
+        const holidayInfo = getHolidayInfo(date);
+        const isWeekend = isWeekendDate(date);
         const cell = document.createElement("button");
         cell.type = "button";
         cell.className = "day-cell";
@@ -1017,18 +1556,16 @@
           const hours = Number(entry.employees?.[employee.id]?.hours || 0);
           const holidayHours = Number(entry.employees?.[employee.id]?.holidayHours || 0);
           if (hours <= 0 && holidayHours <= 0) return null;
-          return `<div class="shift-chip"><span>${escapeHtml(getEmployeeDisplayName(employee, index))}</span><span>${formatHours(hours + holidayHours)}h</span></div>`;
-        }).filter(Boolean).join("");
+          return `<div class="shift-chip" style="background:${withAlpha(employee.color, 0.15)}; border:1px solid ${withAlpha(employee.color, 0.28)}"><span class="shift-chip-name"><span class="shift-chip-dot" style="background:${escapeAttribute(employee.color)}"></span><span class="shift-chip-label">${escapeHtml(getEmployeeDisplayName(employee, index))}</span></span><span>${formatHours(hours + holidayHours)}h</span></div>`;
+        }).filter(Boolean).slice(0, 4).join("");
 
         cell.innerHTML = `
           <div class="day-top">
-            <div class="day-number">${date.getDate()}</div>
+            <div class="day-header-meta">
+              <div class="day-number ${isWeekend || holidayInfo ? "is-red" : ""}">${date.getDate()}</div>
+              ${holidayInfo ? `<span class="day-holiday-label">공휴일</span>` : ""}
+            </div>
             ${entry.note ? `<span class="day-badge">${escapeHtml(entry.note.slice(0, 10))}</span>` : ""}
-          </div>
-          <div class="day-meta">
-            <div>매출 ${formatCurrency(entry.sales || 0)}</div>
-            <div>인건비 ${formatCurrency(dayInfo.totalPayroll)}</div>
-            <div>남는 금액 ${formatCurrency((entry.sales || 0) - dayInfo.totalPayroll)}</div>
           </div>
           <div class="shift-list">
             ${shiftSummary || `<p class="empty-note">근무 입력 없음</p>`}
@@ -1039,6 +1576,7 @@
           state.view.selectedDate = key;
           state.view.year = date.getFullYear();
           state.view.month = date.getMonth();
+          state.view.forceShowEmployees = false;
           saveAndRender();
         });
 
@@ -1051,31 +1589,83 @@
       const selectedDate = parseDateKey(selectedKey);
       const entry = getEntry(selectedKey);
       const totals = getDailyTotals(selectedKey);
+      const workedEmployees = state.settings.employees.filter((employee) => {
+        const employeeEntry = entry.employees[employee.id];
+        return Number(employeeEntry.hours || 0) + Number(employeeEntry.holidayHours || 0) > 0;
+      });
+      const employeesToRender = workedEmployees.length > 0 || state.view.forceShowEmployees
+        ? (state.view.forceShowEmployees ? state.settings.employees : workedEmployees)
+        : [];
+      const dailyHours = state.settings.employees.reduce((sum, employee) => {
+        const employeeEntry = entry.employees[employee.id];
+        return sum + Number(employeeEntry.hours || 0) + Number(employeeEntry.holidayHours || 0);
+      }, 0);
+      const dailyWorkers = workedEmployees.length;
 
-      elements.editorTitle.textContent = `${selectedDate.getFullYear()}년 ${selectedDate.getMonth() + 1}월 ${selectedDate.getDate()}일 입력`;
-      elements.salesInput.value = entry.sales || 0;
+      elements.workToggleButton.textContent = state.view.workPanelOpen ? "접기" : "열기";
+      elements.editorBody.classList.toggle("hidden", !state.view.workPanelOpen);
+      elements.editorTitle.innerHTML = `
+        <span class="editor-title-main">${selectedDate.getFullYear()}.${String(selectedDate.getMonth() + 1).padStart(2, "0")}.${String(selectedDate.getDate()).padStart(2, "0")}</span>
+        <span class="editor-title-sub">${formatFullWeekday(selectedDate)}</span>
+      `;
       elements.noteInput.value = entry.note || "";
       elements.dailyPayrollValue.textContent = formatCurrency(totals.totalPayroll);
-      elements.dailyLaborRatioValue.textContent = entry.sales > 0 ? `${((totals.totalPayroll / entry.sales) * 100).toFixed(1)}%` : "0%";
-      elements.dailyBalanceValue.textContent = formatCurrency((entry.sales || 0) - totals.totalPayroll);
-      elements.dailyBalanceValue.classList.toggle("bad", (entry.sales || 0) - totals.totalPayroll < 0);
-      elements.dailyBalanceValue.classList.toggle("good", (entry.sales || 0) - totals.totalPayroll >= 0);
+      elements.dailyWorkersValue.textContent = `${dailyWorkers}명`;
+      elements.dailyHoursValue.textContent = `${formatHours(dailyHours)}시간`;
       elements.editorEmployees.innerHTML = "";
+      elements.editorEmptyState.classList.add("hidden");
+      elements.editorGrid.classList.remove("hidden");
+      elements.editorToolbar.classList.add("hidden");
+      elements.editorToolbar.innerHTML = "";
+      elements.editorEmployees.classList.remove("hidden");
+      elements.editorSummary.classList.remove("hidden");
 
       if (state.settings.employees.length === 0) {
-        elements.editorEmployees.innerHTML = `<div class="empty-state">먼저 구성원을 추가하면 날짜별 근무시간을 입력할 수 있습니다.</div>`;
+        elements.editorGrid.classList.add("hidden");
+        elements.editorEmployees.classList.add("hidden");
+        elements.editorSummary.classList.add("hidden");
+        elements.editorEmptyState.innerHTML = `먼저 구성원을 추가하면 날짜별 근무시간을 입력할 수 있습니다.`;
+        elements.editorEmptyState.classList.remove("hidden");
         return;
       }
 
-      state.settings.employees.forEach((employee, index) => {
+      if (employeesToRender.length === 0) {
+        elements.editorGrid.classList.add("hidden");
+        elements.editorToolbar.classList.add("hidden");
+        elements.editorEmployees.classList.add("hidden");
+        elements.editorSummary.classList.add("hidden");
+        elements.editorEmptyState.innerHTML = `근무 기록이 없는 날짜입니다.<br><button id="showWorkEditorButton" class="button ghost" type="button">근무 기록 추가</button>`;
+        elements.editorEmptyState.classList.remove("hidden");
+        const button = elements.editorEmptyState.querySelector("#showWorkEditorButton");
+        button.addEventListener("click", () => {
+          state.view.forceShowEmployees = true;
+          saveAndRender();
+        });
+        return;
+      }
+
+      if (!state.view.forceShowEmployees && workedEmployees.length < state.settings.employees.length) {
+        elements.editorToolbar.classList.remove("hidden");
+        elements.editorToolbar.innerHTML = `<button id="showAllEmployeesButton" class="button ghost" type="button">다른 구성원 추가</button>`;
+        elements.editorToolbar.querySelector("#showAllEmployeesButton").addEventListener("click", () => {
+          state.view.forceShowEmployees = true;
+          saveAndRender();
+        });
+      }
+
+      employeesToRender.forEach((employee) => {
+        const index = state.settings.employees.findIndex((item) => item.id === employee.id);
         const employeeEntry = entry.employees[employee.id];
         const preview = calculateEmployeeDayPay(employee, employeeEntry);
         const card = document.createElement("div");
         card.className = "employee-card";
         card.innerHTML = `
           <div class="employee-header">
-            <div class="employee-name">${escapeHtml(getEmployeeDisplayName(employee, index))}</div>
-            <div class="employee-rate">${formatCurrency(employee.rate)}</div>
+            <div class="employee-label">
+              <span class="employee-color" style="background:${escapeAttribute(employee.color)}"></span>
+              <div class="employee-name">${escapeHtml(getEmployeeDisplayName(employee, index))}</div>
+            </div>
+            <div class="employee-rate" style="background:${withAlpha(employee.color, 0.16)}; color:${employee.color}">${formatCurrency(employee.rate)}</div>
           </div>
           <div class="employee-inputs">
             <div class="field-block">
@@ -1135,7 +1725,7 @@
         const row = document.createElement("tr");
         const summary = totals.byEmployee[employee.id];
         row.innerHTML = `
-          <td>${escapeHtml(getEmployeeDisplayName(employee, index))}</td>
+          <td><span class="employee-label"><span class="employee-color" style="background:${escapeAttribute(employee.color)}"></span><span>${escapeHtml(getEmployeeDisplayName(employee, index))}</span></span></td>
           <td>${formatCurrency(employee.rate)}</td>
           <td>${formatHours(summary.regularHours)}시간</td>
           <td>${formatHours(summary.holidayHours)}시간</td>
@@ -1178,6 +1768,7 @@
       state.view.year = next.getFullYear();
       state.view.month = next.getMonth();
       state.view.selectedDate = toDateKey(new Date(next.getFullYear(), next.getMonth(), 1));
+      state.view.forceShowEmployees = false;
       saveAndRender();
     }
 
@@ -1194,7 +1785,7 @@
       state.settings.employees.forEach((employee) => {
         employees[employee.id] = { hours: 0, holidayHours: 0 };
       });
-      return { sales: 0, note: "", employees };
+      return { note: "", employees };
     }
 
     function getEntry(dateKey) {
@@ -1220,12 +1811,63 @@
       return {
         id: createEmployeeId(),
         name: "",
-        rate: state.settings.minWage
+        rate: state.settings.minWage,
+        color: generateRandomColor(),
+        startTime: "",
+        endTime: "",
+        scheduleDays: []
       };
     }
 
     function removeEmployee(employeeId) {
       state.settings.employees = state.settings.employees.filter((employee) => employee.id !== employeeId);
+      saveAndRender();
+    }
+
+    function toggleEmployeeScheduleDay(employeeId, weekday) {
+      const employee = state.settings.employees.find((item) => item.id === employeeId);
+      if (!employee) return;
+      const currentDays = Array.isArray(employee.scheduleDays) ? employee.scheduleDays.slice() : [];
+      employee.scheduleDays = currentDays.includes(weekday)
+        ? currentDays.filter((day) => day !== weekday)
+        : sortScheduleDays([...currentDays, weekday]);
+      saveAndRender();
+    }
+
+    function applyEmployeeSchedule(employeeId) {
+      const employee = state.settings.employees.find((item) => item.id === employeeId);
+      if (!employee) return;
+      if (!employee.startTime || !employee.endTime) {
+        alert("시작 시간과 종료 시간을 먼저 입력하세요.");
+        return;
+      }
+      if (!Array.isArray(employee.scheduleDays) || employee.scheduleDays.length === 0) {
+        alert("자동으로 넣을 요일을 먼저 선택하세요.");
+        return;
+      }
+
+      const durationHours = getShiftDurationHours(employee.startTime, employee.endTime);
+      if (durationHours <= 0) {
+        alert("근무 시간이 0시간입니다. 시작 시간과 종료 시간을 확인하세요.");
+        return;
+      }
+
+      const { year, month } = state.view;
+      const monthEnd = new Date(year, month + 1, 0).getDate();
+      for (let day = 1; day <= monthEnd; day += 1) {
+        const currentDate = new Date(year, month, day);
+        if (!employee.scheduleDays.includes(currentDate.getDay())) continue;
+        const employeeEntry = getEntry(toDateKey(currentDate)).employees[employee.id];
+        if (isHolidayWorkDate(currentDate)) {
+          employeeEntry.hours = 0;
+          employeeEntry.holidayHours = durationHours;
+        } else {
+          employeeEntry.hours = durationHours;
+          employeeEntry.holidayHours = 0;
+        }
+      }
+
+      state.view.forceShowEmployees = false;
       saveAndRender();
     }
 
@@ -1257,10 +1899,8 @@
         }])
       );
 
-      let sales = 0;
       for (let day = 1; day <= monthEnd.getDate(); day += 1) {
         const entry = getEntry(toDateKey(new Date(year, month, day)));
-        sales += Number(entry.sales || 0);
         state.settings.employees.forEach((employee) => {
           const pay = calculateEmployeeDayPay(employee, entry.employees[employee.id]);
           const summary = byEmployee[employee.id];
@@ -1284,6 +1924,7 @@
         totalPayroll += summary.totalPay;
       });
 
+      const sales = getMonthSales(year, month);
       return { sales, totalPayroll, balance: sales - totalPayroll, byEmployee, weeklyBreakdown };
     }
 
@@ -1363,14 +2004,14 @@
       });
 
       rows.push([]);
-      rows.push(["일자", "매출", "이름", "일반근무시간", "휴일근무시간", "일급", "메모"]);
+      rows.push(["일자", "이름", "일반근무시간", "휴일근무시간", "일급", "메모"]);
 
       const monthEnd = new Date(year, month + 1, 0);
       for (let day = 1; day <= monthEnd.getDate(); day += 1) {
         const dateKey = toDateKey(new Date(year, month, day));
         const entry = getEntry(dateKey);
         if (state.settings.employees.length === 0) {
-          rows.push([dateKey, roundMoney(entry.sales || 0), "", "", "", "", entry.note || ""]);
+          rows.push([dateKey, "", "", "", "", entry.note || ""]);
           continue;
         }
         state.settings.employees.forEach((employee, index) => {
@@ -1378,7 +2019,6 @@
           const pay = calculateEmployeeDayPay(employee, employeeEntry);
           rows.push([
             dateKey,
-            roundMoney(entry.sales || 0),
             getEmployeeDisplayName(employee, index),
             formatHours(employeeEntry.hours || 0),
             formatHours(employeeEntry.holidayHours || 0),
@@ -1452,6 +2092,34 @@
       return new Date(year, month - 1, day);
     }
 
+    function getCurrentMonthKey() {
+      return `${state.view.year}-${String(state.view.month + 1).padStart(2, "0")}`;
+    }
+
+    function getMonthKey(year, month) {
+      return `${year}-${String(month + 1).padStart(2, "0")}`;
+    }
+
+    function getMonthSales(year, month) {
+      return sanitizeNumber(state.monthSales[getMonthKey(year, month)] || 0);
+    }
+
+    function isHolidayWorkDate(date) {
+      return isWeekendDate(date) || Boolean(getHolidayInfo(date));
+    }
+
+    function isWeekendDate(date) {
+      const day = date.getDay();
+      return day === 0 || day === 6;
+    }
+
+    function getHolidayInfo(date) {
+      if (date.getFullYear() !== 2026) {
+        return null;
+      }
+      return HOLIDAYS_2026[toDateKey(date)] || null;
+    }
+
     function toDateKey(date) {
       return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
     }
@@ -1473,6 +2141,16 @@
       return `${date.getMonth() + 1}/${date.getDate()}`;
     }
 
+    function formatFullWeekday(date) {
+      return date.toLocaleDateString("ko-KR", { weekday: "long" });
+    }
+
+    function formatScheduleDays(employee) {
+      const days = Array.isArray(employee?.scheduleDays) ? sortScheduleDays(employee.scheduleDays) : [];
+      if (!days.length) return "요일 미설정";
+      return days.map((day) => getWeekdayLabel(day)).join(" · ");
+    }
+
     function escapeHtml(value) {
       return String(value)
         .replaceAll("&", "&amp;")
@@ -1490,6 +2168,103 @@
       return `employee-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     }
 
+    function generateRandomColor() {
+      const hue = Math.floor(Math.random() * 360);
+      return `hsl(${hue} 70% 45%)`;
+    }
+
+    function withAlpha(color, alpha) {
+      if (typeof color !== "string" || !color.trim()) {
+        return `rgba(184, 93, 47, ${alpha})`;
+      }
+      const hslMatch = color.match(/hsl\(\s*([\d.]+)\s+([\d.]+)%\s+([\d.]+)%\s*\)/i);
+      if (hslMatch) {
+        return `hsla(${hslMatch[1]} ${hslMatch[2]}% ${hslMatch[3]}% / ${alpha})`;
+      }
+      return color;
+    }
+
+    function getWeekdayLabel(day) {
+      const found = WEEKDAY_OPTIONS.find((weekday) => weekday.value === day);
+      return found ? found.label : "";
+    }
+
+    function sortScheduleDays(days) {
+      const orderMap = new Map(WEEKDAY_OPTIONS.map((weekday, index) => [weekday.value, index]));
+      return Array.from(new Set(days))
+        .filter((day) => orderMap.has(day))
+        .sort((a, b) => orderMap.get(a) - orderMap.get(b));
+    }
+
+    function timeToMinutes(value) {
+      if (typeof value !== "string" || !value.includes(":")) return null;
+      const [hour, minute] = value.split(":").map(Number);
+      if (!Number.isFinite(hour) || !Number.isFinite(minute)) return null;
+      return (hour * 60) + minute;
+    }
+
+    function getShiftDurationHours(startTime, endTime) {
+      const startMinutes = timeToMinutes(startTime);
+      const endMinutes = timeToMinutes(endTime);
+      if (startMinutes === null || endMinutes === null) return 0;
+      let durationMinutes = endMinutes - startMinutes;
+      if (durationMinutes <= 0) durationMinutes += 24 * 60;
+      return Math.round((durationMinutes / 60) * 100) / 100;
+    }
+
+    function isNowInShift(startTime, endTime, now) {
+      const startMinutes = timeToMinutes(startTime);
+      const endMinutes = timeToMinutes(endTime);
+      if (startMinutes === null || endMinutes === null) return false;
+      const currentMinutes = (now.getHours() * 60) + now.getMinutes();
+      if (startMinutes < endMinutes) {
+        return currentMinutes >= startMinutes && currentMinutes < endMinutes;
+      }
+      return currentMinutes >= startMinutes || currentMinutes < endMinutes;
+    }
+
+    function getCurrentWorkingEmployees(now = new Date()) {
+      const todayKey = toDateKey(now);
+      const todayEntry = getEntry(todayKey);
+      return state.settings.employees.filter((employee) => {
+        if (!employee.startTime || !employee.endTime) return false;
+        const employeeEntry = todayEntry.employees?.[employee.id] || { hours: 0, holidayHours: 0 };
+        const recordedHours = Number(employeeEntry.hours || 0) + Number(employeeEntry.holidayHours || 0);
+        const scheduledToday = Array.isArray(employee.scheduleDays) && employee.scheduleDays.includes(now.getDay());
+        if (recordedHours <= 0 && !scheduledToday) return false;
+        return isNowInShift(employee.startTime, employee.endTime, now);
+      });
+    }
+
+    function renderLiveClock() {
+      if (!elements.liveClockValue || !elements.liveClockDate || !elements.liveClockWorkers) return;
+      const now = new Date();
+      elements.liveClockDate.textContent = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, "0")}.${String(now.getDate()).padStart(2, "0")} ${now.toLocaleDateString("ko-KR", { weekday: "short" })}`;
+      elements.liveClockValue.textContent = now.toLocaleTimeString("ko-KR", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      });
+      const workingEmployees = getCurrentWorkingEmployees(now);
+      if (workingEmployees.length === 0) {
+        elements.liveClockWorkers.innerHTML = `<span class="clock-empty">지금 근무 중인 구성원이 없습니다.</span>`;
+        return;
+      }
+      elements.liveClockWorkers.innerHTML = workingEmployees.map((employee) => `
+        <span class="clock-worker-pill" style="background:${withAlpha(employee.color, 0.9)}">
+          <span class="employee-color" style="background:${escapeAttribute(employee.color)}"></span>
+          <span>${escapeHtml(getEmployeeDisplayName(employee, state.settings.employees.findIndex((item) => item.id === employee.id)))}</span>
+        </span>
+      `).join("");
+    }
+
+    function startLiveClock() {
+      renderLiveClock();
+      if (liveClockTimer) clearInterval(liveClockTimer);
+      liveClockTimer = window.setInterval(renderLiveClock, 1000);
+    }
+
     function sanitizeEmployees(employees) {
       const ids = new Set();
       return employees.map((employee, index) => {
@@ -1502,7 +2277,11 @@
         return {
           id: nextId,
           name: typeof employee?.name === "string" ? employee.name : "",
-          rate: Number.isFinite(Number(employee?.rate)) ? Number(employee.rate) : DEFAULT_STATE.settings.minWage
+          rate: Number.isFinite(Number(employee?.rate)) ? Number(employee.rate) : DEFAULT_STATE.settings.minWage,
+          color: typeof employee?.color === "string" && employee.color.trim() ? employee.color.trim() : generateRandomColor(),
+          startTime: typeof employee?.startTime === "string" ? employee.startTime : "",
+          endTime: typeof employee?.endTime === "string" ? employee.endTime : "",
+          scheduleDays: Array.isArray(employee?.scheduleDays) ? sortScheduleDays(employee.scheduleDays.map(Number)) : []
         };
       });
     }
@@ -1510,6 +2289,19 @@
     function getEmployeeDisplayName(employee, index) {
       const name = typeof employee?.name === "string" ? employee.name.trim() : "";
       return name || `구성원 ${index + 1}`;
+    }
+
+    function formatWorkWindow(employee) {
+      if (employee?.startTime && employee?.endTime) {
+        return `${employee.startTime} - ${employee.endTime}`;
+      }
+      if (employee?.startTime) {
+        return `${employee.startTime} 시작`;
+      }
+      if (employee?.endTime) {
+        return `${employee.endTime} 종료`;
+      }
+      return "시간 미정";
     }
 
     function toCsvCell(value) {
